@@ -59,63 +59,135 @@ for key, value in defaults.items():
 
 
 # ==================================================
-# CUSTOM CSS
+# ACCESSIBILITY-IMPROVED CUSTOM CSS
 # ==================================================
 
 st.markdown("""
 <style>
 
+/* Main application */
+
 .stApp {
     background-color: #0b1120;
-    color: #f8fafc;
+    color: #ffffff;
+    font-size: 16px;
 }
+
+/* Header */
 
 [data-testid="stHeader"] {
     background-color: #0b1120;
 }
+
+/* Sidebar */
 
 [data-testid="stSidebar"] {
     background-color: #111827;
 }
 
 [data-testid="stSidebar"] * {
-    color: #ffffff;
+    color: #ffffff !important;
 }
 
-h1, h2, h3, h4 {
-    color: #f8fafc !important;
+/* Headings */
+
+h1, h2, h3, h4, h5 {
+    color: #ffffff !important;
+    font-weight: 700 !important;
 }
+
+/* General text */
 
 p, label, li {
     color: #e2e8f0;
+    line-height: 1.7;
 }
+
+/* Metrics */
 
 [data-testid="stMetric"] {
     background-color: #172033;
-    border: 1px solid #334155;
+    border: 1px solid #64748b;
     padding: 16px;
     border-radius: 12px;
 }
 
 [data-testid="stMetricLabel"] {
-    color: #cbd5e1 !important;
+    color: #e2e8f0 !important;
 }
 
 [data-testid="stMetricValue"] {
-    color: #38bdf8 !important;
+    color: #7dd3fc !important;
 }
 
-.stButton button {
-    background-color: #0284c7;
-    color: white;
-    border-radius: 8px;
-    border: none;
-    font-weight: bold;
-}
+/* Buttons */
 
-.stButton button:hover {
+.stButton button,
+.stDownloadButton button {
     background-color: #0369a1;
-    color: white;
+    color: #ffffff !important;
+    border: 2px solid #7dd3fc;
+    border-radius: 8px;
+    font-weight: 700;
+    min-height: 44px;
+    padding: 10px 16px;
+}
+
+.stButton button:hover,
+.stDownloadButton button:hover {
+    background-color: #075985;
+    color: #ffffff !important;
+}
+
+/* Keyboard focus */
+
+*:focus-visible {
+    outline: 3px solid #facc15 !important;
+    outline-offset: 3px !important;
+}
+
+/* Input fields */
+
+input, textarea {
+    color: #ffffff !important;
+}
+
+/* File uploader */
+
+[data-testid="stFileUploader"] {
+    border: 2px dashed #7dd3fc;
+    border-radius: 10px;
+    padding: 12px;
+}
+
+/* Tables */
+
+[data-testid="stDataFrame"] {
+    border: 1px solid #64748b;
+    border-radius: 8px;
+}
+
+/* Links */
+
+a {
+    color: #7dd3fc !important;
+    text-decoration: underline;
+    font-weight: 600;
+}
+
+/* Alerts */
+
+[data-testid="stAlert"] {
+    border-radius: 10px;
+    font-size: 16px;
+}
+
+/* Mobile readability */
+
+@media screen and (max-width: 768px) {
+    .stApp {
+        font-size: 15px;
+    }
 }
 
 </style>
@@ -134,8 +206,8 @@ def show_notice(message):
             background-color: #172033;
             color: #FFFFFF;
             padding: 18px;
-            border: 1px solid #38BDF8;
-            border-left: 5px solid #38BDF8;
+            border: 1px solid #7dd3fc;
+            border-left: 5px solid #7dd3fc;
             border-radius: 10px;
             font-size: 16px;
             font-weight: 500;
@@ -166,7 +238,7 @@ def display_agent(name, description, implemented=True):
             st.markdown("""
             <div style="
                 background-color: #064e3b;
-                color: white;
+                color: #ffffff;
                 padding: 12px;
                 border-radius: 8px;
                 border: 2px solid #34d399;
@@ -182,7 +254,7 @@ def display_agent(name, description, implemented=True):
             st.markdown("""
             <div style="
                 background-color: #713f12;
-                color: white;
+                color: #ffffff;
                 padding: 12px;
                 border-radius: 8px;
                 border: 2px solid #facc15;
@@ -206,7 +278,7 @@ st.sidebar.markdown("""
     padding: 14px;
     border-radius: 10px;
     color: white;
-    border: 1px solid #38bdf8;
+    border: 1px solid #7dd3fc;
     line-height: 1.8;
 ">
     <b>DEMONSTRATION REGION</b><br>
@@ -342,7 +414,8 @@ elif page == "Disaster Analysis":
 
     uploaded_file = st.file_uploader(
         "Upload disaster image",
-        type=["jpg", "jpeg", "png"]
+        type=["jpg", "jpeg", "png"],
+        help="Supported formats: JPG, JPEG and PNG."
     )
 
     # IMAGE REFERENCE LOCATION
@@ -384,84 +457,95 @@ elif page == "Disaster Analysis":
 
     if uploaded_file is not None:
 
-        image = Image.open(uploaded_file).convert("RGB")
+        try:
 
-        st.image(
-            image,
-            caption="Uploaded demonstration image",
-            width="stretch"
-        )
+            image = Image.open(uploaded_file).convert("RGB")
 
-        if st.button("🚀 Run AI Detection"):
+            st.image(
+                image,
+                caption="Uploaded disaster demonstration image for AI analysis",
+                width="stretch"
+            )
 
-            with st.spinner(
-                "AI agents are analysing the image..."
+            if st.button(
+                "🚀 Run AI Detection",
+                help="Start object detection and the four-agent analysis workflow."
             ):
 
-                try:
+                with st.spinner(
+                    "AI agents are analysing the image..."
+                ):
 
-                    # VISION AGENT
+                    try:
 
-                    annotated_image, detection_df = analyse_image(
-                        image.copy()
-                    )
+                        # VISION AGENT
 
-                    # DAMAGE AGENT
+                        annotated_image, detection_df = analyse_image(
+                            image.copy()
+                        )
 
-                    damage_result = analyse_damage(
-                        detection_df
-                    )
+                        # DAMAGE AGENT
 
-                    # PRIORITY AGENT
+                        damage_result = analyse_damage(
+                            detection_df
+                        )
 
-                    priority_result = calculate_priority(
-                        detection_df,
-                        damage_result
-                    )
+                        # PRIORITY AGENT
 
-                    # RESPONSE AGENT
+                        priority_result = calculate_priority(
+                            detection_df,
+                            damage_result
+                        )
 
-                    response_actions = generate_response(
-                        priority_result["priority"]
-                    )
+                        # RESPONSE AGENT
 
-                    # TIMESTAMP
+                        response_actions = generate_response(
+                            priority_result["priority"]
+                        )
 
-                    analysis_timestamp = (
-                        datetime.now()
-                        .astimezone()
-                        .isoformat(timespec="seconds")
-                    )
+                        # TIMESTAMP
 
-                    # SAVE RESULTS
+                        analysis_timestamp = (
+                            datetime.now()
+                            .astimezone()
+                            .isoformat(timespec="seconds")
+                        )
 
-                    st.session_state.detections = detection_df
+                        # SAVE RESULTS
 
-                    st.session_state.annotated_image = annotated_image
+                        st.session_state.detections = detection_df
 
-                    st.session_state.damage_result = damage_result
+                        st.session_state.annotated_image = annotated_image
 
-                    st.session_state.priority_result = priority_result
+                        st.session_state.damage_result = damage_result
 
-                    st.session_state.response_actions = response_actions
+                        st.session_state.priority_result = priority_result
 
-                    st.session_state.uploaded_filename = uploaded_file.name
+                        st.session_state.response_actions = response_actions
 
-                    st.session_state.image_latitude = image_latitude
+                        st.session_state.uploaded_filename = uploaded_file.name
 
-                    st.session_state.image_longitude = image_longitude
+                        st.session_state.image_latitude = image_latitude
 
-                    st.session_state.analysis_timestamp = analysis_timestamp
+                        st.session_state.image_longitude = image_longitude
 
-                    st.success(
-                        "AI image analysis completed successfully!"
-                    )
+                        st.session_state.analysis_timestamp = analysis_timestamp
 
-                except Exception as error:
+                        st.success(
+                            "AI image analysis completed successfully!"
+                        )
 
-                    st.error(
-                        f"Analysis failed: {error}"
-                    )
+                    except Exception as error:
+
+                        st.error(
+                            f"Analysis failed: {error}"
+                        )
+
+        except Exception:
+
+            st.error(
+                "Unable to open this image. Please upload a valid JPG or PNG image."
+            )
 
     # DISPLAY RESULTS
 
@@ -475,7 +559,7 @@ elif page == "Disaster Analysis":
 
             st.image(
                 st.session_state.annotated_image,
-                caption="YOLO object detection result",
+                caption="YOLO AI object detection results with annotated bounding boxes",
                 channels="BGR",
                 width="stretch"
             )
@@ -736,6 +820,80 @@ elif page == "Agent Intelligence":
     )
 
 
+    st.markdown("---")
+
+    st.subheader("📌 Problem Statement Alignment")
+
+    alignment_data = pd.DataFrame([
+        {
+            "Requirement": "AI-based object detection",
+            "Implementation": "YOLO object detection",
+            "Status": "Implemented"
+        },
+        {
+            "Requirement": "Multi-agent architecture",
+            "Implementation": "Four specialised agents",
+            "Status": "Implemented"
+        },
+        {
+            "Requirement": "Preliminary damage assessment",
+            "Implementation": "Rule-based assessment",
+            "Status": "Basic prototype"
+        },
+        {
+            "Requirement": "Incident prioritisation",
+            "Implementation": "Rule-based priority scoring",
+            "Status": "Implemented"
+        },
+        {
+            "Requirement": "Emergency response recommendations",
+            "Implementation": "Response recommendation agent",
+            "Status": "Implemented"
+        },
+        {
+            "Requirement": "Geographic visualisation",
+            "Implementation": "OpenStreetMap and Folium",
+            "Status": "Basic prototype"
+        },
+        {
+            "Requirement": "Spatial reasoning",
+            "Implementation": "Advanced geographic analysis",
+            "Status": "Planned"
+        },
+        {
+            "Requirement": "Live satellite or drone feeds",
+            "Implementation": "Not connected",
+            "Status": "Not implemented"
+        }
+    ])
+
+    st.dataframe(
+        alignment_data,
+        width="stretch",
+        hide_index=True
+    )
+
+    st.markdown("### Current Prototype Limitations")
+
+    st.markdown("""
+    - Object detection identifies visible objects, not structural damage.
+    - Damage assessment uses preliminary rule-based logic.
+    - Geographic coordinates are manually entered.
+    - The map displays an illustrative Chennai demonstration region.
+    - Live satellite, drone and NavIC data are not integrated.
+    - Spatial reasoning is planned for future development.
+    """)
+
+    st.markdown("### Future Development")
+
+    st.markdown("""
+    - Integrate specialised disaster-damage detection models.
+    - Develop spatial reasoning capabilities.
+    - Support verified georeferenced image inputs.
+    - Integrate authorised real-time disaster data sources.
+    - Improve automated emergency response planning.
+    """)
+
 # ==================================================
 # PAGE 4: RESPONSE PLANNING
 # ==================================================
@@ -801,7 +959,7 @@ st.markdown(
     """
     <div style="
         text-align: center;
-        color: #cbd5e1;
+        color: #e2e8f0;
         padding: 10px;
         font-size: 14px;
     ">
